@@ -1,0 +1,21 @@
+<div class="station-dropdown-container">
+  <label *ngIf="label" class="station-label">{{ label }}</label>
+  
+  <select
+    class="station-select"
+    [disabled]="loading || stations.length === 0"
+    [value]="selectedStationId || ''"
+    (change)="onStationChange($event)"
+  >
+    <option value="" disabled>{{ placeholder }}</option>
+    <option *ngFor="let station of stations" [value]="station.id">
+      {{ station.name }}
+    </option>
+  </select>
+
+  <div *ngIf="loading" class="loading-message">Loading stations...</div>
+  <div *ngIf="error && !loading" class="error-message">{{ error }}</div>
+  <div *ngIf="stations.length === 0 && !loading && !error" class="no-data-message">
+    No stations available
+  </div>
+</div>

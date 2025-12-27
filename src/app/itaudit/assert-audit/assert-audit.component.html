@@ -1,0 +1,72 @@
+
+<app-sidebar></app-sidebar>
+
+<section class="home-section">
+  <!-- nav bar -->
+  <nav class="navbar navbar-expand-md breadcrumb">
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav ml-auto">
+        <li class="nav-item-left">
+         
+        </li>
+
+        <li class="nav-item move-right mr-3">
+          <a class="nav-link" data-toggle="tab" href="#profile">
+              Welcome, <i class="fa fa-user"></i>
+            </a>
+        </li>
+      </ul>
+     
+    </div>
+  </nav>
+ 
+ 
+
+  <div class="home-content">
+
+    <div class="container-fluid">
+
+
+
+
+    <p-table [value]="logs" [tableStyle]="{ 'min-width': '50rem' }" [paginator]="true" [rows]="5"
+    [rowsPerPageOptions]="[5, 10, 20]">
+
+
+    <ng-template pTemplate="caption">
+      <div class="flex">
+          <button type="button" pButton pRipple icon="pi pi-file-pdf" (click)="exportPdf()" class="pdficon p-button-warning mr-2" pTooltip="PDF" 
+          tooltipPosition="bottom"><i class="pi pi-file-pdf"></i></button>
+      </div>
+  </ng-template>
+  <button class="bg-green-500 hover:bg-green-600 text-white mr-4 w-16 p-2 rounded" (click)="goback()">
+    Back
+  </button> 
+
+
+  
+    <ng-template pTemplate="header">
+        <tr>
+           
+            <th>timestamp</th>
+            <th>email</th>
+            <th>action</th>
+            <th>description</th>
+       
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-logs>
+        <tr>
+        
+            <td>{{ logs.timestamp | date:'medium'}}</td>
+            <td>{{ logs.email }}</td>
+            <td>{{ logs.actionType }}</td>
+            <td>{{ logs.description }}</td>
+
+        </tr>
+    </ng-template>
+</p-table>
+</div>
+</div>
+</section>     
+

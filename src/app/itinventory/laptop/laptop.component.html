@@ -1,0 +1,986 @@
+<div class="bg-gray-100 min-h-screen">
+  <!-- Toast component -->
+  <p-toast></p-toast>
+
+  <!-- Sidebar component -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main content -->
+  <div class="p-4 sm:ml-64">
+    <nav class="bg-white shadow-sm mb-4 p-4 flex justify-between items-center">
+      <div class="flex items-center">
+        <button class="text-gray-500 hover:text-gray-700 mr-4">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="text-xl font-semibold">Dashboard</h1>
+      </div>
+      <div class="flex items-center">
+        <div class="relative mr-4">
+          <input type="text" placeholder="Search..."
+            class="bg-gray-100 rounded-full py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+        </div>
+        <div class="flex items-center">
+          <i class="fas fa-chevron-down mr-2"></i>
+          <a href="./login" class="text-blue-600 hover:text-blue-800">Logout</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="flex flex-row items-start dark:border-gray-600">
+      <button class="bg-green-500 hover:bg-green-600 text-white mr-4 w-16 p-2 rounded" (click)="goback()">
+        Back
+      </button>
+
+      <div class="w-full ">
+        <h2 class="text-2xl font-bold mb-4">ICT Management Portal</h2>
+
+        <!-- Search and Export Section -->
+        <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+          <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+            <!-- Search Section -->
+            <div class="w-full md:w-1/3">
+              <div class="relative">
+                <input 
+                  type="text" 
+                  [(ngModel)]="searchTerm"
+                  (input)="onSearchInput()"
+                  placeholder="Search laptops..."
+                  class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+              </div>
+            </div>
+            
+            <!-- Station Filter Section -->
+            <div class="w-full md:w-1/3">
+              <select 
+                [(ngModel)]="selectedStationId"
+                (change)="onStationChange()"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option [value]="null">All Stations</option>
+                <option *ngFor="let station of stations" [value]="station.value">
+                  {{ station.label }}
+                </option>
+              </select>
+            </div>
+            
+            <!-- Export Section -->
+            <div class="flex gap-2">
+              <button 
+                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors duration-200"
+                (click)="exportToPDF()">
+                <i class="fas fa-file-pdf"></i>
+                <span>Export PDF</span>
+              </button>
+              <button 
+                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors duration-200"
+                (click)="exportToExcel()">
+                <i class="fas fa-file-excel"></i>
+                <span>Export Excel</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Search Results Info -->
+          <div *ngIf="searchTerm || selectedStationId" class="mt-3 text-sm text-gray-600">
+            <div class="flex items-center gap-2">
+              <span>Showing {{ filteredLaptops.length }} of {{ laptops.length }} laptops</span>
+              <span *ngIf="selectedStationId" class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                <i class="fas fa-filter mr-1"></i>
+                Station: {{ getSelectedStationName() }}
+              </span>
+              <span *ngIf="searchTerm" class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                <i class="fas fa-search mr-1"></i>
+                Search: "{{ searchTerm }}"
+              </span>
+            </div>
+            <button 
+              (click)="clearSearch()"
+              class="mt-2 text-blue-600 hover:text-blue-800 underline">
+              Clear all filters
+            </button>
+          </div>
+        </div>
+
+        <div    class="flex justify-center"  >  
+
+
+
+          
+          <p-button  
+          class=" text-white font-bold py-2 px-2 rounded flex items-center gap-2"
+          (click)="LaptopListModal()"
+          >
+                 
+          <div class="flex items-center gap-5">
+            <i class="fas fa-plus text-white"></i>
+            <span class="font-semibold">Add Model</span>
+          </div>
+          </p-button>
+
+
+
+
+
+
+
+
+
+
+
+          <p-button  
+          class=" text-white font-bold py-2 px-2 rounded flex items-center gap-2"
+          (click)="LaptopModal()"
+          >
+                  
+          <div class="flex items-center gap-5">
+            <i class="fas fa-plus text-white"></i>
+            <span class="font-semibold">Add Assert</span>
+          </div>
+          </p-button>
+          
+          
+          </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <div class="w-full p-0">
+          <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">ICT Inventory</h2>
+            
+            <div class="overflow-x-auto border border-gray-200 rounded-lg">
+              <table class="min-w-full bg-white divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr *ngIf="!showAddAntivirusForm && !showMaintenanceForm">
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
+                      <span class="sr-only">Expand</span>
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Serial Number
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Manufacturer/Model
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Asset Type
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Purchase Date
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      RAM (GB)
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Processor
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Issue Date
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Replacement Date
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Issued To
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Email
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Department
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Station
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Designation
+                    </th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      IMEI
+                    </th>
+                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <ng-container *ngFor="let laptop of filteredLaptops">
+                    <tr class="hover:bg-gray-50 transition-colors duration-200">
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <button (click)="toggleRow(laptop.id)" class="text-gray-600 hover:text-gray-800 transition-colors duration-200">
+                          <i class="fas text-sm" [ngClass]="laptop.id !== undefined && expandedRows[laptop.id] ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+                        </button>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                        {{laptop.serialNumber || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.manufacturer || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.assertType || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.purchaseDate ? (laptop.purchaseDate | date:'shortDate') : ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.ram || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.processor || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.issueDate ? (laptop.issueDate | date:'shortDate') : ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.replacementDate ? (laptop.replacementDate | date:'shortDate') : ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap">
+                        <span *ngIf="laptop.status" [ngClass]="{
+                          'px-3 py-1 rounded-full text-xs font-medium': true,
+                          'bg-green-100 text-green-800': getStatusSeverity(laptop.status) === 'success',
+                          'bg-blue-100 text-blue-800': getStatusSeverity(laptop.status) === 'info',
+                          'bg-yellow-100 text-yellow-800': getStatusSeverity(laptop.status) === 'warning',
+                          'bg-red-100 text-red-800': getStatusSeverity(laptop.status) === 'danger'
+                        }">
+                          {{laptop.status}}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.issuedTo || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.email || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.department || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{getStationName(laptop.station) || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{laptop.designation || ''}}
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <span *ngIf="laptop.assertType === 'CELLPHONE'">{{laptop.imei || ''}}</span>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex flex-wrap gap-1">
+                          <button class="bg-blue-500 text-white px-2 py-1 rounded text-xs hover:bg-blue-600 transition-colors duration-200" (click)="editLaptop(laptop)">Edit</button>
+                          <button class="bg-red-500 text-white px-2 py-1 rounded text-xs hover:bg-red-600 transition-colors duration-200" (click)="deleteLaptop(laptop)">Delete</button>
+                          <button class="bg-green-500 text-white px-2 py-1 rounded text-xs hover:bg-green-600 transition-colors duration-200" (click)="openAddAntivirusModal(laptop.id)">Antivirus</button>
+                          <button class="bg-yellow-500 text-white px-2 py-1 rounded text-xs hover:bg-yellow-600 transition-colors duration-200" (click)="openAntivirusModal(laptop)">View</button>
+                          <button class="bg-purple-500 text-white px-2 py-1 rounded text-xs hover:bg-purple-600 transition-colors duration-200" (click)="openAddLicenseModal(laptop.id)">License</button>
+                        </div>
+                      </td>
+                    </tr>
+                    <!-- Maintenance Table -->
+                    <tr *ngIf="laptop.id !== undefined && expandedRows[laptop.id]" class="bg-gray-50">
+                      <td colspan="17" class="px-6 py-6">
+                        <div class="ml-8">
+                          <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Maintenance Records</h3>
+                            <button (click)="openAddMaintenanceForm(laptop.id)" 
+                                    class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors duration-200 text-sm font-medium">
+                              <i class="fas fa-plus mr-2"></i>Add Maintenance
+                            </button>
+                          </div>
+                          <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                            <table class="min-w-full bg-white divide-y divide-gray-200">
+                              <thead class="bg-gray-50">
+                                <tr *ngIf="!showMaintenanceForm">
+                                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scheduled Date</th>
+                                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completed Date</th>
+                                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Technician</th>
+                                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
+                                  <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                              </thead>
+                              <tbody class="bg-white divide-y divide-gray-200">
+                                <tr *ngFor="let maintenance of laptop.maintenanceList" class="hover:bg-gray-50 transition-colors duration-200">
+                                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">{{maintenance.maintenanceType}}</td>
+                                  <td class="px-4 py-3 text-sm text-gray-900">{{maintenance.description}}</td>
+                                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">{{maintenance.scheduledDate ? (maintenance.scheduledDate | date:'shortDate') : ''}}</td>
+                                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">{{maintenance.completedDate ? (maintenance.completedDate | date:'shortDate') : ''}}</td>
+                                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">{{maintenance.technicianName || ''}}</td>
+                                  <td class="px-4 py-3 whitespace-nowrap">
+                                    <span [ngClass]="{
+                                      'px-3 py-1 rounded-full text-xs font-medium': true,
+                                      'bg-green-100 text-green-800': getMaintenanceStatusSeverity(maintenance.status) === 'success',
+                                      'bg-blue-100 text-blue-800': getMaintenanceStatusSeverity(maintenance.status) === 'info',
+                                      'bg-yellow-100 text-yellow-800': getMaintenanceStatusSeverity(maintenance.status) === 'warning',
+                                      'bg-red-100 text-red-800': getMaintenanceStatusSeverity(maintenance.status) === 'danger'
+                                    }">
+                                      {{maintenance.status}}
+                                    </span>
+                                  </td>
+                                  <td class="px-4 py-3 whitespace-nowrap">
+                                    <span *ngIf="maintenance.priority" [ngClass]="{
+                                      'px-3 py-1 rounded-full text-xs font-medium': true,
+                                      'bg-green-100 text-green-800': getMaintenancePrioritySeverity(maintenance.priority) === 'success',
+                                      'bg-blue-100 text-blue-800': getMaintenancePrioritySeverity(maintenance.priority) === 'info',
+                                      'bg-yellow-100 text-yellow-800': getMaintenancePrioritySeverity(maintenance.priority) === 'warning',
+                                      'bg-red-100 text-red-800': getMaintenancePrioritySeverity(maintenance.priority) === 'danger'
+                                    }">
+                                      {{maintenance.priority}}
+                                    </span>
+                                  </td>
+                                  <td class="px-4 py-3 whitespace-nowrap text-center">
+                                    <button class="text-red-500 hover:text-red-700 transition-colors duration-200" (click)="deleteMaintenance(maintenance.id, laptop.id)" *ngIf="maintenance.id">
+                                      <i class="fas fa-trash text-sm"></i>
+                                    </button>
+                                  </td>
+                                </tr>
+                                <tr *ngIf="laptop.maintenanceList.length === 0">
+                                  <td colspan="8" class="px-4 py-6 text-center text-gray-500 text-sm">
+                                    No maintenance records available
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Maintenance Modal -->
+  <div *ngIf="showMaintenanceForm" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+      <div class="mt-3">
+        <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Add Maintenance Record</h3>
+        <form [formGroup]="maintenanceForm" (ngSubmit)="addMaintenance()">
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="maintenanceType">
+              Maintenance Type
+            </label>
+            <select id="maintenanceType" formControlName="maintenanceType"
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+              <option value="">Select Type</option>
+              <option *ngFor="let type of maintenanceTypes" [value]="type">{{type}}</option>
+            </select>
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="description">
+              Description
+            </label>
+            <textarea id="description" formControlName="description" rows="3"
+                      class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="scheduledDate">
+              Scheduled Date
+            </label>
+            <input type="datetime-local" id="scheduledDate" formControlName="scheduledDate"
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="completedDate">
+              Completed Date
+            </label>
+            <input type="datetime-local" id="completedDate" formControlName="completedDate"
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="technicianName">
+              Technician Name
+            </label>
+            <input type="text" id="technicianName" formControlName="technicianName"
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="status">
+              Status
+            </label>
+            <select id="status" formControlName="status"
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+              <option value="">Select Status</option>
+              <option *ngFor="let status of maintenanceStatuses" [value]="status">{{status}}</option>
+            </select>
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="priority">
+              Priority
+            </label>
+            <select id="priority" formControlName="priority"
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+              <option value="">Select Priority</option>
+              <option *ngFor="let priority of maintenancePriorities" [value]="priority">{{priority}}</option>
+            </select>
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="notes">
+              Notes
+            </label>
+            <textarea id="notes" formControlName="notes" rows="2"
+                      class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
+          </div>
+          
+          <div class="flex justify-end space-x-3">
+            <button type="button" (click)="closeMaintenanceForm()"
+                    class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+              Cancel
+            </button>
+            <button type="submit" [disabled]="!maintenanceForm.valid"
+                    class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:opacity-50">
+              Add
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Antivirus Modal -->
+     <div *ngIf="showAddAntivirusForm" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+      <div class="mt-3">
+        <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Add Antivirus Record</h3>
+        <form [formGroup]="antiVirusForm" (ngSubmit)="addAntivirus()">
+           <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="name">
+               Name
+            </label>
+            <input type="text" id="name" formControlName="name"
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+          </div>
+           <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="key">
+               Key
+            </label>
+            <input type="text" id="key" formControlName="key"
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+          </div>
+           <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="interval">
+               Renew Time Interval
+            </label>
+            <input type="number" id="key" formControlName="renewTimeInterval"
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+          </div>
+           <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="version">
+               Version
+            </label>
+            <input type="text" id="version" formControlName="version"
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+          </div>
+           <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="vendor">
+               Vendor
+            </label>
+            <input type="text" id="vendor" formControlName="vendor"
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="status">
+             Status
+            </label>
+            <select id="status" formControlName="status"
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+              <option value="">Select Type</option>
+              <option  [value]="'ACTIVE'">Active</option>
+              <option  [value]="'INACTIVE'">InActive</option>
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="isInstalled">
+             Is Installed
+            </label>
+            <select id="isInstalled" formControlName="isInstalled"
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+              <option value="">Select Type</option>
+              <option  [value]="'true'">True</option>
+              <option  [value]="'False'">False</option>
+            </select>
+          </div>
+          
+          
+          
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="licenseExpirationDate">
+              License Expiration Date
+            </label>
+            <input type="datetime-local" id="licenseExpirationDate" formControlName="licenseExpirationDate"
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+          </div>
+         
+          
+         
+          
+          
+          <div class="flex justify-end space-x-3">
+            <button type="button" (click)="closeAntivirusForm()"
+                    class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+              Cancel
+            </button>
+            <button type="submit" [disabled]="!antiVirusForm.valid"
+                    class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:opacity-50">
+              Add
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <p-dialog [(visible)]="displayLaptopModal" [style]="{width:'30vw'}">
+    <form [formGroup]="laptopForm" class="space-y-6" (ngSubmit)="saveLaptop()">
+      <label>Manufacturer</label>
+      <select id="manufacturer" formControlName="manufacturerModel" (change)="getNanufacturer($event)" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option *ngFor="let option of manufacturerList" [value]="option.id">{{ option.manufacturer + '-'+ option.model }}</option>
+      </select>
+      
+      <div class="space-y-2">
+        <label for="assertType" class="block text-sm font-medium text-gray-700">Asset Type</label>
+        <p-dropdown id="assertType" [options]="assertTypeList" formControlName="assertType" 
+          placeholder="Select Asset Type" class="w-full" (onChange)="onAssetTypeChange($event)"></p-dropdown>
+      </div>
+      
+      <!-- Fields shown only for Laptop and Cellphone -->
+      <div *ngIf="isLaptopOrCellphone()">
+        <div class="space-y-2">
+          <label for="purchaseDate" class="block text-sm font-medium text-gray-700">Purchase Date</label>
+          <p-calendar id="purchaseDate" formControlName="purchaseDate" [showIcon]="true" dateFormat="dd/mm/yy"
+            class="w-full"></p-calendar>
+        </div>
+
+        <div class="space-y-2">
+          <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
+          <p-dropdown id="status" [options]="statusList" formControlName="status" placeholder="Select Status"
+            class="w-full"></p-dropdown>
+        </div>
+
+        <div class="space-y-2">
+          <label for="ram" class="block text-sm font-medium text-gray-700">RAM (GB)</label>
+          <input id="ram" type="number" pInputText formControlName="ram" required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="space-y-2">
+          <label for="processor" class="block text-sm font-medium text-gray-700">Processor (Cores)</label>
+          <input id="processor" type="number" pInputText formControlName="processor" required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="space-y-2">
+          <label for="issueDate" class="block text-sm font-medium text-gray-700">Issue Date</label>
+          <p-calendar id="issueDate" formControlName="issueDate" [showIcon]="true" dateFormat="dd/mm/yy"
+            class="w-full"></p-calendar>
+        </div>
+        
+        <div class="space-y-2">
+          <label for="replacementDate" class="block text-sm font-medium text-gray-700">Replacement Date</label>
+          <p-calendar id="replacementDate" formControlName="replacementDate" [showIcon]="true" dateFormat="dd/mm/yy"
+            class="w-full" *ngIf="!isStatusAvailable()"></p-calendar>
+        </div>
+
+        <div class="space-y-2" *ngIf="!isStatusAvailable()">
+          <label for="issuedTo" class="block text-sm font-medium text-gray-700">Issued To</label>
+          <input id="issuedTo" type="text" pInputText formControlName="issuedTo" required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="space-y-2" *ngIf="!isStatusAvailable()">
+          <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+          <input id="email" type="email" pInputText formControlName="email" required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="space-y-2" *ngIf="!isStatusAvailable()">
+          <label for="department" class="block text-sm font-medium text-gray-700">Department</label>
+          <p-dropdown id="department" [options]="department" formControlName="department" 
+            placeholder="Select Department" class="w-full"></p-dropdown>
+        </div>
+
+        <div class="space-y-2" *ngIf="!isStatusAvailable()">
+          <label for="station" class="block text-sm font-medium text-gray-700">Station</label>
+          <p-dropdown id="station" [options]="stations" formControlName="station" 
+            placeholder="Select Station" class="w-full"></p-dropdown>
+        </div>
+
+        <div class="space-y-2" *ngIf="!isStatusAvailable()">
+          <label for="designation" class="block text-sm font-medium text-gray-700">Designation</label>
+          <input id="designation" type="text" pInputText formControlName="designation" required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <div class="space-y-2">
+          <label for="serialNumber" class="block text-sm font-medium text-gray-700">Serial Number</label>
+          <input id="serialNumber" type="text" pInputText formControlName="serialNumber" required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <!-- IMEI for Cellphones only -->
+        <div class="space-y-2" *ngIf="laptopForm.get('assertType')?.value === 'CELLPHONE'">
+          <label for="imei" class="block text-sm font-medium text-gray-700">IMEI</label>
+          <input id="imei" type="text" pInputText formControlName="imei"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="15- or 16-digit IMEI">
+        </div>
+      </div>
+
+      <!-- Fields shown for other asset types (NOT Laptop/Cellphone) -->
+      <div *ngIf="!isLaptopOrCellphone() && laptopForm.get('assertType')?.value">
+        <div class="space-y-2">
+          <label for="purchaseDate" class="block text-sm font-medium text-gray-700">Purchase Date</label>
+          <p-calendar id="purchaseDate" formControlName="purchaseDate" [showIcon]="true" dateFormat="dd/mm/yy"
+            class="w-full"></p-calendar>
+        </div>
+        
+        <!-- Show replacement date only for Router, not for Server and Desktop -->
+        <div class="space-y-2" *ngIf="laptopForm.get('assertType')?.value === 'ROUTER'">
+          <label for="replacementDate" class="block text-sm font-medium text-gray-700">Replacement Date</label>
+          <p-calendar id="replacementDate" formControlName="replacementDate" [showIcon]="true" dateFormat="dd/mm/yy"
+            class="w-full"></p-calendar>
+        </div>
+
+        <!-- Show status field only for FIREWALL/FIRE WALL -->
+        <div class="space-y-2" *ngIf="laptopForm.get('assertType')?.value === 'FIREWALL' || laptopForm.get('assertType')?.value === 'FIRE WALL'">
+          <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
+          <p-dropdown id="status" [options]="filteredStatusList" formControlName="status" placeholder="Select Status"
+            class="w-full"></p-dropdown>
+        </div>
+
+        <div class="space-y-2">
+          <label for="station" class="block text-sm font-medium text-gray-700">Station</label>
+          <p-dropdown id="station" [options]="stations" formControlName="station" 
+            placeholder="Select Station" class="w-full"></p-dropdown>
+        </div>
+
+        <div class="space-y-2">
+          <label for="serialNumber" class="block text-sm font-medium text-gray-700">Serial Number</label>
+          <input id="serialNumber" type="text" pInputText formControlName="serialNumber" required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+      </div>
+
+      <div class="flex justify-end space-x-2 mt-6">
+        <button pButton type="button" label="Cancel" icon="pi pi-times" 
+          class="p-button-text px-4 py-2 text-gray-600 hover:text-gray-800"
+          (click)="closeLaptopModal()">
+        </button>
+        <button pButton type="submit" label="Submit" icon="pi pi-check"
+          class="p-button-text px-4 py-2 text-blue-600 hover:text-blue-800"></button>
+      </div>
+    </form>
+  </p-dialog>
+
+  <!-- Laptop List Modal -->
+  <p-dialog [(visible)]="displayLaptopListModal" [style]="{width:'40vw'}" header="Add Asset Model">
+    <form [formGroup]="laptopListForm" class="space-y-6" (ngSubmit)="addLaptopList()">
+      <div class="space-y-2">
+        <label for="manufacturer" class="block text-sm font-medium text-gray-700">Manufacturer</label>
+        <input id="manufacturer" type="text" pInputText formControlName="manufacturer" required
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="Enter manufacturer name">
+      </div>
+
+      <div class="space-y-2">
+        <label for="model" class="block text-sm font-medium text-gray-700">Model</label>
+        <input id="model" type="text" pInputText formControlName="model" required
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="Enter model name">
+      </div>
+
+      <div class="flex justify-end space-x-2 mt-6">
+        <button pButton type="button" label="Cancel" icon="pi pi-times" 
+          class="p-button-text px-4 py-2 text-gray-600 hover:text-gray-800"
+          (click)="closeLaptopListModal()">
+        </button>
+
+        <button pButton type="submit" label="Add Model" icon="pi pi-check"
+          class="p-button-text px-4 py-2 text-blue-600 hover:text-blue-800"
+          [disabled]="!laptopListForm.valid"></button>
+      </div>
+    </form>
+  </p-dialog>
+
+    <p-dialog [(visible)]="displayAntivirusModal" [style]="{width:'40vw'}" header="Display Antivirus Modal">
+
+    <div *ngIf="selectedAntivirus">
+      <div *ngIf="selectedAntivirus.status === 'EXPIRED'" class="bg-red-100 text-red-700 p-2 rounded mb-2">
+        <strong>Warning:</strong> The antivirus for this laptop is expired!
+      </div>
+      <p><strong>Name:</strong> {{selectedAntivirus.name || selectedAntivirus.antivirusName}}</p>
+      <p><strong>Key:</strong> {{selectedAntivirus.key || selectedAntivirus.antivirusKey}}</p>
+      <p><strong>Version:</strong> {{selectedAntivirus.version || 'N/A'}}</p>
+      <p><strong>Vendor:</strong> {{selectedAntivirus.vendor || 'N/A'}}</p>
+      <p><strong>Status:</strong> {{selectedAntivirus.status || 'N/A'}}</p>
+      <p><strong>Installed:</strong> {{selectedAntivirus.isInstalled ? 'Yes' : 'No'}}</p>
+      <p><strong>License Expiration:</strong> {{selectedAntivirus.licenseExpirationDate ? (selectedAntivirus.licenseExpirationDate | date) : 'N/A'}}</p>
+      <p><strong>Renew Interval (months):</strong> {{selectedAntivirus.renewTimeInterval || 'N/A'}}</p>
+    </div>
+    <div *ngIf="!selectedAntivirus">
+      <p>No antivirus information available for this laptop.</p>
+    </div>
+    <div class="flex justify-end mt-4">
+      <button pButton type="button" label="Close" (click)="closeAntivirusModal()"></button>
+    </div>
+  </p-dialog>
+
+  <!-- Waiting for Acknowledgement Modal -->
+  <div *ngIf="showAcknowledgementModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded shadow-lg w-96">
+      <h2 class="text-xl font-bold mb-4">Waiting for Acknowledgement</h2>
+      <p>
+        Laptop <strong>{{ issuedLaptop?.serialNumber }}</strong> has been issued and is waiting for user acknowledgement.
+      </p>
+      <div class="flex justify-end mt-6">
+        <button (click)="acknowledgeLaptop()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+          Acknowledge
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add License Modal -->
+  <div *ngIf="showAddLicenseModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+      <div class="mt-3">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Add License for {{ selectedLaptopForLicense?.serialNumber }}</h3>
+          <button (click)="closeLicenseModal()" class="text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+        
+        <form [formGroup]="licenseForm" (ngSubmit)="saveLicense()" class="space-y-4">
+          <!-- Basic License Information -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="licenseName">
+                License Name *
+              </label>
+              <input type="text" id="licenseName" formControlName="licenseName"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="licenseKey">
+                License Key *
+              </label>
+              <input type="text" id="licenseKey" formControlName="licenseKey"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="licenseType">
+                License Type *
+              </label>
+              <select id="licenseType" formControlName="licenseType"
+                      class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                <option value="SUBSCRIPTION">Subscription</option>
+                <option value="PERPETUAL">Perpetual</option>
+                <option value="TRIAL">Trial</option>
+                <option value="ACADEMIC">Academic</option>
+                <option value="VOLUME">Volume</option>
+              </select>
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="status">
+                Status *
+              </label>
+              <select id="status" formControlName="status"
+                      class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="EXPIRED">Expired</option>
+                <option value="SUSPENDED">Suspended</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dates -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="purchaseDate">
+                Purchase Date *
+              </label>
+              <input type="date" id="purchaseDate" formControlName="purchaseDate"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="expiryDate">
+                Expiry Date *
+              </label>
+              <input type="date" id="expiryDate" formControlName="expiryDate"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+          </div>
+
+          <!-- Vendor Information -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="vendor">
+                Vendor
+              </label>
+              <input type="text" id="vendor" formControlName="vendor"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="supplier">
+                Supplier
+              </label>
+              <input type="text" id="supplier" formControlName="supplier"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+          </div>
+
+          <!-- License Details -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="numberOfSeats">
+                Number of Seats
+              </label>
+              <input type="number" id="numberOfSeats" formControlName="numberOfSeats"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="price">
+                Price
+              </label>
+              <input type="number" step="0.01" id="price" formControlName="price"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="currency">
+                Currency
+              </label>
+              <select id="currency" formControlName="currency"
+                      class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="ZAR">ZAR</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Software Details -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="version">
+                Version
+              </label>
+              <input type="text" id="version" formControlName="version"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="installationPath">
+                Installation Path
+              </label>
+              <input type="text" id="installationPath" formControlName="installationPath"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+          </div>
+
+          <!-- Assignment Information -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="assignedTo">
+                Assigned To
+              </label>
+              <input type="text" id="assignedTo" formControlName="assignedTo"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="assignedEmail">
+                Assigned Email
+              </label>
+              <input type="email" id="assignedEmail" formControlName="assignedEmail"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+          </div>
+
+          <!-- Location Information -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="department">
+                Department
+              </label>
+              <input type="text" id="department" formControlName="department"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+            
+            <div>
+              <label class="block text-gray-700 text-sm font-bold mb-2" for="station">
+                Station
+              </label>
+              <input type="text" id="station" formControlName="station"
+                     class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            </div>
+          </div>
+
+          <!-- Additional Information -->
+          <div>
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="description">
+              Description
+            </label>
+            <textarea id="description" formControlName="description" rows="3"
+                      class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="notes">
+              Notes
+            </label>
+            <textarea id="notes" formControlName="notes" rows="2"
+                      class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
+          </div>
+
+          <!-- Hidden fields for laptop information -->
+          <input type="hidden" formControlName="laptopSerialNumber">
+          
+          <div class="flex justify-end space-x-3 pt-4">
+            <button type="button" (click)="closeLicenseModal()"
+                    class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+              Cancel
+            </button>
+            <button type="submit" [disabled]="!licenseForm.valid"
+                    class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:opacity-50">
+              Add License
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

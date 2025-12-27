@@ -1,0 +1,113 @@
+<div>
+  <form [formGroup]="searchCriteriaFormGroup">
+    <div class="grid gap-3 mb-3 md:grid-cols-4">
+      <div>
+        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Asset Description</label>
+        <input type="text" formControlName="assetDisc"
+          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
+      </div>
+
+      <div>
+        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Asset Number</label>
+        <input type="text" formControlName="assetNumber"
+          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
+      </div>
+
+
+      <div>
+        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Invoice Number</label>
+        <input type="text" formControlName="invoiceNumber"
+          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
+      </div>
+
+      <div>
+        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Location</label>
+        <input type="text" formControlName="location"
+          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
+      </div>
+
+      <div>
+        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date</label>
+        <input type="date" formControlName="date"
+          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
+      </div>
+
+      <div>
+        <label for="assertType" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Asset Type</label>
+        <select id="assertType" formControlName="assetType"
+          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+          <option *ngFor="let type of assetTypeList" [value]="type.label">
+            {{ type.label }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="initialRemarks" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Initial
+          Remarks</label>
+        <select id="initialRemarks" formControlName="intialRemarks"
+          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+          <option *ngFor="let remark of remarksList" [value]="remark.label">
+            {{ remark.label }}
+          </option>
+        </select>
+      </div>
+
+    </div>
+
+  </form>
+  <button
+              class="bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 h-8 rounded"
+              (click)="exportPdf()"
+            >
+              <i class="fas fa-file-pdf mr-2"></i>PDF
+            </button>
+</div>
+
+<div *ngIf="searchResult && searchResult.length > 0; else on_no_data">
+  <span>Total Found : {{this.totalResults}}</span>
+  <div class="card__wrap--outer">
+    <div class="card__wrap--inner">
+      <table class="native-table">
+        <thead>
+          <tr>
+            <th>Assert Type</th>
+            <th>Assert Description</th>
+            <th>Assert Number</th>
+            <th>Invoice Number</th>
+            <th>Asset Type</th>
+            <th>Initial Remarks</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of searchResult">
+            <td>{{d.assertType}}</td>
+            <td>{{d.assetDisc}}</td>
+            <td>{{d.assetNumber}}</td>
+            <td>{{d.invoiceNumber}}</td>
+            <td>{{d.assertType}}</td>
+            <td>{{d.initialRemarks}}</td>
+            <td>{{d.date | date : 'yyyy-MM-dd'}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <p-paginator
+    (onPageChange)="onPageChange($event)"
+    [first]="first"
+    [rows]="rows"
+    [totalRecords]="totalResults"
+    [showCurrentPageReport]="true"
+    [showPageLinks]="false"
+    [showJumpToPageDropdown]="false"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords}" />
+
+</div>
+
+<ng-template #on_no_data>
+  <span>Please search or no data found.</span>
+</ng-template>

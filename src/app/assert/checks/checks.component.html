@@ -1,0 +1,76 @@
+<p-toast></p-toast>
+<app-sidebar></app-sidebar>
+<section class="home-section">
+  <div class="card ml-5">
+    <div class="flex flex-row items-center pb-10 gap-5 pt-5">
+      <!-- <h1>Checks </h1> -->
+      <!-- <button type="button" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add Check</button> -->
+
+      <!-- <button pButton pRipple label="Checks" icon="pi pi-plus" class="p-button-warning p-mr-1"
+        (click)="showModal()"></button>  -->
+        &NonBreakingSpace;
+        <p-dropdown [options]="dropdownOptions" [(ngModel)]="selectedStationId" optionLabel="label"
+        optionValue="value" (onChange)="onStationChange($event.value)"></p-dropdown>
+
+    </div>
+    <p-dialog header="Check Asset" [(visible)]="displayModal">
+
+      Are you sure to Check Assert: {{assertName}} ?
+      <ng-template pTemplate="footer">
+        
+        <p-button (onClick)="hideModal()" label="cancel"></p-button>
+
+        <p-button label="confirm" (onClick)="createCheck()"
+        ></p-button>
+      </ng-template>
+
+
+    </p-dialog>
+
+
+    <div class="p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400" *ngIf="!checks"
+    role="alert">
+      <span class="font-medium"></span>Fetching Checks for station...a
+    </div>
+    <div class="p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400" *ngIf="checks&&checks.length==0"
+    role="alert">
+      <span class="font-medium"></span>No Checks Available. try switching to another station or add checks.
+    </div>
+
+    <!-- <div class="flex">
+      <button type="button" pButton pRipple icon="pi pi-file-pdf" (click)="exportPdf()"
+          class="pdficon p-button-warning mr-2" pTooltip="PDF" tooltipPosition="bottom"><i
+              class="pi pi-file-pdf"></i></button>
+  </div> -->
+
+
+
+
+  
+    <p-table [value]="checks" dataKey="id" [paginator]="true" [rows]="5" [tableStyle]="{ 'min-width': '50rem' }" *ngIf="checks&&checks.length>0"
+      [rowsPerPageOptions]="[5, 10, 20]">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>ID</th>
+          <th>Asset</th>
+          <th>Asset Serial</th>
+          <th>checkedBy</th>
+          <th>Date</th>
+   
+          <!-- Add more columns as needed based on your data structure -->
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-check>
+        <tr>
+          <td>{{check.id}}</td>
+          <td>{{check.asset}}</td>
+          <td>{{check.serial}}</td>
+          <td>{{check.checkedByEmail}}</td>
+          <td>{{ check.updatedDate | date: 'MM/dd/yyyy, h:mm a' }}</td>
+        
+        </tr>
+      </ng-template>
+    </p-table>
+
+  </div>
+</section>

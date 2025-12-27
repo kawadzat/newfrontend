@@ -1,0 +1,170 @@
+<div class="bg-gray-100 min-h-screen">
+  <!-- Toast component -->
+  <p-toast></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+
+  <!-- Sidebar component -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main content -->
+  <div class="p-4 sm:ml-64">
+    <nav class="bg-white shadow-sm mb-4 p-4 flex justify-between items-center">
+      <div class="flex items-center">
+        <button class="text-gray-500 hover:text-gray-700 mr-4">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="text-xl font-semibold">Pending Acknowledgements</h1>
+      </div>
+      <div class="flex items-center">
+        <div class="relative mr-4">
+          <input type="text" placeholder="Search..."
+            class="bg-gray-100 rounded-full py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+        </div>
+        <div class="flex items-center">
+          <i class="fas fa-chevron-down mr-2"></i>
+          <a href="./login" class="text-blue-600 hover:text-blue-800">Logout</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="flex flex-row items-start dark:border-gray-600">
+      <button class="bg-green-500 hover:bg-green-600 text-white mr-4 w-16 p-2 rounded" (click)="goBack()">
+        Back
+      </button>
+
+      <div class="w-full">
+        <h2 class="text-2xl font-bold mb-4">Acknowledgements Management</h2>
+
+        <!-- Station Filter and Search -->
+        <div class="mb-6">
+          <div class="flex justify-between items-center mb-4">
+            <!-- Station Filter -->
+            <div class="flex items-center space-x-4">
+              <label class="text-sm font-medium text-gray-700">Filter by Station:</label>
+              <select 
+                [(ngModel)]="selectedStationId" 
+                (change)="onStationChange()"
+                class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option *ngFor="let option of dropdownOptions" [value]="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+            </div>
+            
+            <!-- Search -->
+            <div class="flex items-center space-x-4">
+              <input 
+                type="text" 
+                [(ngModel)]="searchTerm"
+                placeholder="Search acknowledgements..."
+                class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-64" />
+              <button 
+                (click)="clearSearch()"
+                class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md text-sm">
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div *ngIf="loading" class="flex justify-center items-center py-8">
+          <p-progressSpinner></p-progressSpinner>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          {{ error }}
+        </div>
+
+        <!-- Main Content -->
+        <div *ngIf="!loading" class="w-full p-0">
+          <!-- Pending Acknowledgements -->
+          <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-bold">Pending Acknowledgements</h2>
+              <div class="text-sm text-gray-600">
+                Showing {{ filteredAcknowledgements.length }} of {{ pendingAcknowledgements.length }} items
+              </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+              <table class="min-w-full bg-white">
+                <thead>
+                  <tr class="bg-gray-100 text-gray-700">
+                    <th class="px-4 py-3 text-left">Asset ID</th>
+                    <th class="px-4 py-3 text-left">Asset Type</th>
+                    <th class="px-4 py-3 text-left">Asset Name</th>
+                    <th class="px-4 py-3 text-left">Issued To</th>
+                    <th class="px-4 py-3 text-left">Issued Date</th>
+                    <th class="px-4 py-3 text-left">Department</th>
+                    <th class="px-4 py-3 text-left">Station</th>
+                    <th class="px-4 py-3 text-left">Email</th>
+                    <th class="px-4 py-3 text-left">Status</th>
+                    <th class="px-4 py-3 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let acknowledgement of filteredAcknowledgements" class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3">{{ acknowledgement.assetId }}</td>
+                    <td class="px-4 py-3">{{ acknowledgement.assetType }}</td>
+                    <td class="px-4 py-3 font-medium">{{ acknowledgement.assetName }}</td>
+                    <td class="px-4 py-3">{{ acknowledgement.issuedTo }}</td>
+                    <td class="px-4 py-3">{{ acknowledgement.issuedDate | date:'short' }}</td>
+                    <td class="px-4 py-3">{{ acknowledgement.department }}</td>
+                    <td class="px-4 py-3">{{ acknowledgement.station }}</td>
+                    <td class="px-4 py-3">{{ acknowledgement.email }}</td>
+                    <td class="px-4 py-3">
+                      <span [ngClass]="{
+                        'px-2 py-1 rounded-full text-xs font-medium': true,
+                        'bg-yellow-100 text-yellow-800': getStatusSeverity(acknowledgement.acknowledgementStatus) === 'warning',
+                        'bg-green-100 text-green-800': getStatusSeverity(acknowledgement.acknowledgementStatus) === 'success',
+                        'bg-red-100 text-red-800': getStatusSeverity(acknowledgement.acknowledgementStatus) === 'danger',
+                        'bg-blue-100 text-blue-800': getStatusSeverity(acknowledgement.acknowledgementStatus) === 'info'
+                      }">
+                        {{ acknowledgement.acknowledgementStatus }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                      <button 
+                        (click)="openAcknowledgeModal(acknowledgement)"
+                        class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm">
+                        Acknowledge
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Empty State -->
+              <div *ngIf="filteredAcknowledgements.length === 0" class="text-center py-8">
+                <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                <h3 class="text-lg font-medium text-gray-600 mb-2">No Pending Acknowledgements</h3>
+                <p class="text-gray-500">
+                  <span *ngIf="searchTerm">No acknowledgements match your search criteria.</span>
+                  <span *ngIf="!searchTerm">All assets have been acknowledged or there are no pending items.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p-dialog [(visible)]="showAcknowledgeModal" [modal]="true" [closable]="false" [style]="{width: '400px'}" header="Acknowledge ">
+    <div class="mb-4">
+      <label class="block font-medium mb-2">Date of Acknowledgement <span class="text-red-500">*</span></label>
+      <input type="date" [(ngModel)]="acknowledgeDate" class="w-full border rounded px-3 py-2" />
+    </div>
+    <div class="mb-4">
+      <label class="block font-medium mb-2">Remarks <span class="text-red-500">*</span></label>
+      <textarea [(ngModel)]="acknowledgeRemarks" rows="4" class="w-full border rounded px-3 py-2" placeholder="Enter remarks for acknowledgment..."></textarea>
+    </div>
+    <div class="flex justify-end space-x-2">
+      <button type="button" (click)="cancelAcknowledge()" class="p-button-text">Cancel</button>
+      <button type="button" (click)="submitAcknowledge()" class="p-button-success">Acknowledge</button>
+    </div>
+  </p-dialog>
+</div> 

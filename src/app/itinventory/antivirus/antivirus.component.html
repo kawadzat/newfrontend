@@ -1,0 +1,378 @@
+<div class="bg-gray-100 min-h-screen">
+  <!-- Toast component -->
+  <p-toast></p-toast>
+
+  <!-- Sidebar component -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main content -->
+  <div class="p-4 sm:ml-64">
+    <nav class="bg-white shadow-sm mb-4 p-4 flex justify-between items-center">
+      <div class="flex items-center">
+        <button class="text-gray-500 hover:text-gray-700 mr-4">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="text-xl font-semibold">Dashboard</h1>
+      </div>
+      <div class="flex items-center">
+        <div class="relative mr-4">
+          <input type="text" placeholder="Search..."
+            class="bg-gray-100 rounded-full py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+        </div>
+        <div class="flex items-center">
+          <i class="fas fa-chevron-down mr-2"></i>
+          <a href="./login" class="text-blue-600 hover:text-blue-800">Logout</a>
+        </div>
+      </div>
+    </nav>
+    <div class="flex flex-row items-start dark:border-gray-600">
+      <button class="bg-green-500 hover:bg-green-600 text-white mr-4 w-16 p-2 rounded" (click)="goback()">
+        Back
+      </button>
+
+      <div class="w-full" style="padding:0;margin:0;">
+        <h2 class="text-2xl font-bold mb-4">Asset Management Portal</h2>
+
+        <div class="w-full p-0 m-0">
+          <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">Antivirus Management</h1>
+            <div class="flex items-center space-x-4">
+              <!-- Search Bar -->
+              <div class="relative">
+                <input 
+                  type="text" 
+                  [(ngModel)]="searchTerm"
+                  placeholder="Search by name, vendor, serial number, user..."
+                  class="w-80 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+                <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+              </div>
+              <!-- Clear Search Button -->
+              <button 
+                *ngIf="searchTerm"
+                (click)="clearSearch()"
+                class="text-gray-500 hover:text-gray-700 text-sm">
+                Clear
+              </button>
+              <button 
+                type="button" 
+                class="bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-4 rounded-full transition-colors duration-200"
+                (click)="openAddAntivirusModal()">
+                <i class="fas fa-plus mr-2"></i>Add AV
+            </button>
+            </div>
+          </div>
+
+          <!-- Loading Spinner -->
+          <div *ngIf="loading" class="flex justify-center items-center h-64">
+            <p-progressSpinner></p-progressSpinner>
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="error && !loading" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            {{ error }}
+          </div>
+
+          <!-- Antivirus List Table -->
+          <div *ngIf="!loading" class="bg-white shadow-md rounded-lg overflow-hidden">
+            <p-table 
+              [value]="filteredAntivirusList" 
+              [paginator]="true" 
+              [rows]="10"
+              [showCurrentPageReport]="true"
+              currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+              [rowsPerPageOptions]="[5, 10, 25, 50]"
+              [tableStyle]="{'min-width': '50rem'}"
+              styleClass="p-datatable-sm">
+              
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Antivirus Details</th>
+                  <th>License Information</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </ng-template>
+              
+              <ng-template pTemplate="body" let-antivirus>
+                <tr>
+                  <!-- Antivirus Details Column -->
+                  <td>
+                    <div class="space-y-2">
+                      <div class="flex items-center">
+                        <i class="fas fa-shield-alt mr-2 text-blue-600"></i>
+                        <span class="font-medium text-sm">{{ antivirus.antivirusName || antivirus.name }}</span>
+                      </div>
+                      <div class="text-xs text-gray-600">
+                        <strong>Vendor:</strong> {{ antivirus.vendor || 'N/A' }}
+                      </div>
+                      <div class="text-xs text-gray-600">
+                        <strong>Version:</strong> 
+                        <span class="bg-gray-100 px-1 py-0.5 rounded">{{ antivirus.version || 'N/A' }}</span>
+                      </div>
+                      <div class="text-xs text-gray-600">
+                        <strong>Installed:</strong>
+                        <span [ngClass]="{
+                          'ml-1 px-1 py-0.5 rounded text-xs': true,
+                          'bg-green-100 text-green-800': antivirus.isInstalled,
+                          'bg-red-100 text-red-800': !antivirus.isInstalled
+                        }">
+                          <i class="fas" [ngClass]="antivirus.isInstalled ? 'fa-check' : 'fa-times'"></i>
+                          {{ antivirus.isInstalled ? 'Yes' : 'No' }}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- License Information Column -->
+                  <td>
+                    <div class="space-y-2">
+                      <div class="text-xs text-gray-600">
+                        <strong>License Key:</strong>
+                        <div class="font-mono text-xs bg-gray-50 px-2 py-1 rounded border mt-1">
+                          {{ (antivirus.antivirusKey || antivirus.key) ? ((antivirus.antivirusKey || antivirus.key).length > 20 ? (antivirus.antivirusKey || antivirus.key).substring(0, 20) + '...' : (antivirus.antivirusKey || antivirus.key)) : 'N/A' }}
+                        </div>
+                      </div>
+                      <div class="text-xs text-gray-600">
+                        <strong>Expiration:</strong>
+                        <div *ngIf="antivirus.licenseExpirationDate; else noExpiration" class="mt-1">
+                          <span [ngClass]="{
+                            'text-sm': true,
+                            'text-red-600': isLicenseExpired(antivirus.licenseExpirationDate),
+                            'text-green-600': !isLicenseExpired(antivirus.licenseExpirationDate)
+                          }">
+                            {{ antivirus.licenseExpirationDate | date:'shortDate' }}
+                          </span>
+                          <div *ngIf="isLicenseExpired(antivirus.licenseExpirationDate)" 
+                               class="text-red-500 text-xs">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>Expired
+                          </div>
+                          <div *ngIf="!isLicenseExpired(antivirus.licenseExpirationDate)" 
+                               class="text-green-500 text-xs">
+                            <i class="fas fa-clock mr-1"></i>{{ getDaysUntilExpiration(antivirus.licenseExpirationDate) }} days left
+                          </div>
+                        </div>
+                        <ng-template #noExpiration>
+                          <span class="text-gray-500 text-xs">N/A</span>
+                        </ng-template>
+                      </div>
+                      <div class="text-xs text-gray-600">
+                        <strong>Renewal:</strong> {{ antivirus.renewTimeInterval || 0 }} months
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Status Column -->
+                  <td>
+                    <div class="space-y-2">
+                      <p-tag 
+                        [value]="antivirus.status || 'UNKNOWN'" 
+                        [severity]="getStatusSeverity(antivirus.status || '')">
+                      </p-tag>
+                    </div>
+                  </td>
+
+                  <!-- Actions Column -->
+                  <td>
+                    <div class="flex flex-col gap-1">
+                      <button 
+                        pButton 
+                        type="button" 
+                        icon="pi pi-pencil" 
+                        class="p-button-sm p-button-outlined"
+                        (click)="openEditAntivirusModal(antivirus)"
+                        pTooltip="Edit Antivirus">
+                      </button>
+                      <button 
+                        pButton 
+                        type="button" 
+                        icon="pi pi-trash" 
+                        class="p-button-sm p-button-outlined p-button-danger"
+                        (click)="deleteAntivirus(antivirus)"
+                        pTooltip="Delete Antivirus">
+                      </button>
+                      <button 
+                        *ngIf="getLaptopInfo(antivirus).serialNumber"
+                        pButton 
+                        type="button" 
+                        icon="pi pi-eye" 
+                        class="p-button-sm p-button-outlined p-button-info"
+                        (click)="viewLaptopDetails(antivirus)"
+                        pTooltip="View Asset Details">
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+              
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="4" class="text-center py-4">
+                    <div class="text-gray-500">
+                      <i class="pi pi-shield" style="font-size: 2rem;"></i>
+                      <p class="mt-2">No antivirus records found</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+
+          <!-- Add/Edit Antivirus Modal -->
+          <p-dialog 
+            [(visible)]="showAntivirusModal" 
+            [header]="isEditMode ? 'Edit Antivirus' : 'Add Antivirus'"
+            [modal]="true" 
+            [style]="{width: '50vw'}"
+            [draggable]="false" 
+            [resizable]="false">
+            
+            <form [formGroup]="antivirusForm" class="space-y-4">
+              <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                  <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+                  <input 
+                    pInputText 
+                    id="name" 
+                    formControlName="name" 
+                    class="w-full"
+                    placeholder="Enter antivirus name">
+                  <small *ngIf="antivirusForm.get('name')?.invalid && antivirusForm.get('name')?.touched" 
+                         class="text-red-500">
+                    Name is required
+                  </small>
+                </div>
+
+                <div class="form-group">
+                  <label for="vendor" class="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
+                  <p-dropdown 
+                    id="vendor" 
+                    formControlName="vendor" 
+                    [options]="vendorList"
+                    placeholder="Select vendor"
+                    class="w-full">
+                  </p-dropdown>
+                </div>
+
+                <div class="form-group">
+                  <label for="key" class="block text-sm font-medium text-gray-700 mb-1">License Key *</label>
+                  <input 
+                    pInputText 
+                    id="key" 
+                    formControlName="key" 
+                    class="w-full"
+                    placeholder="Enter license key">
+                  <small *ngIf="antivirusForm.get('key')?.invalid && antivirusForm.get('key')?.touched" 
+                         class="text-red-500">
+                    License key is required
+                  </small>
+                </div>
+
+                <div class="form-group">
+                  <label for="version" class="block text-sm font-medium text-gray-700 mb-1">Version</label>
+                  <input 
+                    pInputText 
+                    id="version" 
+                    formControlName="version" 
+                    class="w-full"
+                    placeholder="Enter version">
+                </div>
+
+                <div class="form-group">
+                  <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status *</label>
+                  <p-dropdown 
+                    id="status" 
+                    formControlName="status" 
+                    [options]="statusList"
+                    placeholder="Select status"
+                    class="w-full">
+                  </p-dropdown>
+                </div>
+
+                <div class="form-group">
+                  <label for="laptopId" class="block text-sm font-medium text-gray-700 mb-1">Assigned Laptop</label>
+                  <p-dropdown 
+                    id="laptopId" 
+                    formControlName="laptopId" 
+                    [options]="laptops"
+                    optionLabel="serialNumber"
+                    placeholder="Select laptop"
+                    class="w-full">
+                    <ng-template pTemplate="selectedItem" let-laptop>
+                      <div *ngIf="laptop">{{ laptop.manufacturer }} {{ laptop.model }} ({{ laptop.serialNumber }})</div>
+                    </ng-template>
+                    <ng-template pTemplate="item" let-laptop>
+                      <div>{{ laptop.manufacturer }} {{ laptop.model }} ({{ laptop.serialNumber }})</div>
+                    </ng-template>
+                  </p-dropdown>
+                </div>
+
+                <div class="form-group">
+                  <label for="licenseExpirationDate" class="block text-sm font-medium text-gray-700 mb-1">License Expiration</label>
+                  <p-calendar 
+                    id="licenseExpirationDate" 
+                    formControlName="licenseExpirationDate"
+                    dateFormat="dd/mm/yy"
+                    placeholder="Select expiration date"
+                    class="w-full">
+                  </p-calendar>
+                </div>
+
+                <div class="form-group">
+                  <label for="renewTimeInterval" class="block text-sm font-medium text-gray-700 mb-1">Renewal Interval (months)</label>
+                  <p-inputNumber 
+                    id="renewTimeInterval" 
+                    formControlName="renewTimeInterval"
+                    [min]="1"
+                    [max]="60"
+                    class="w-full">
+                  </p-inputNumber>
+                </div>
+
+                <div class="form-group col-span-2">
+                  <div class="flex items-center">
+                    <p-checkbox 
+                      id="isInstalled" 
+                      formControlName="isInstalled"
+                      [binary]="true">
+                    </p-checkbox>
+                    <label for="isInstalled" class="ml-2 text-sm font-medium text-gray-700">
+                      Is Installed
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <ng-template pTemplate="footer">
+              <div class="flex justify-end gap-2">
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Cancel" 
+                  class="p-button-outlined"
+                  (click)="closeAntivirusModal()">
+                </button>
+                <button 
+                  pButton 
+                  type="button" 
+                  label="Save" 
+                  class="p-button-success"
+                  [disabled]="antivirusForm.invalid"
+                  (click)="saveAntivirus()">
+                </button>
+              </div>
+            </ng-template>
+          </p-dialog>
+
+          <!-- Confirmation Dialog -->
+          <p-confirmDialog></p-confirmDialog>
+
+          <!-- Toast Messages -->
+          <p-toast></p-toast>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

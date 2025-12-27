@@ -1,0 +1,329 @@
+<div class="bg-gray-100 min-h-screen">
+  <!-- Toast component -->
+  <p-toast></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+
+  <!-- Sidebar component -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main content -->
+  <div class="p-4 sm:ml-64">
+    <nav class="bg-white shadow-sm mb-4 p-4 flex justify-between items-center">
+      <div class="flex items-center">
+        <button class="text-gray-500 hover:text-gray-700 mr-4">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="text-xl font-semibold">Software License Management</h1>
+      </div>
+      <div class="flex items-center">
+        <div class="relative mr-4">
+          <input type="text" placeholder="Search..."
+            class="bg-gray-100 rounded-full py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+        </div>
+        <div class="flex items-center">
+          <i class="fas fa-chevron-down mr-2"></i>
+          <a href="./login" class="text-blue-600 hover:text-blue-800">Logout</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="flex flex-row items-start dark:border-gray-600">
+      <button class="bg-green-500 hover:bg-green-600 text-white mr-4 w-16 p-2 rounded" (click)="goback()">
+        Back
+      </button>
+
+      <div class="w-full">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-800">Software License Management</h2>
+          <button 
+            class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors duration-200"
+            (click)="openAddLicenseModal()">
+            <i class="fas fa-plus"></i>
+            <span>Add License</span>
+          </button>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+          <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+            <!-- Search Section -->
+            <div class="w-full md:w-1/3">
+              <div class="relative">
+                <input 
+                  type="text" 
+                  [(ngModel)]="searchTerm"
+                  (input)="onSearchInput()"
+                  placeholder="Search licenses..."
+                  class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+              </div>
+            </div>
+            
+            <!-- Status Filter Section -->
+            <div class="w-full md:w-1/3">
+              <select 
+                [(ngModel)]="selectedStatus"
+                (change)="onStatusChange()"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="EXPIRED">Expired</option>
+                <option value="PENDING">Pending</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="SUSPENDED">Suspended</option>
+              </select>
+            </div>
+            
+            <!-- Export Section -->
+            <div class="flex gap-2">
+              <button 
+                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors duration-200"
+                (click)="exportToExcel()">
+                <i class="fas fa-file-excel"></i>
+                <span>Export Excel</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Search Results Info -->
+          <div *ngIf="searchTerm || selectedStatus" class="mt-3 text-sm text-gray-600">
+            <div class="flex items-center gap-2">
+              <span>Showing {{ filteredLicenses.length }} of {{ licenses.length }} licenses</span>
+              <span *ngIf="selectedStatus" class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                <i class="fas fa-filter mr-1"></i>
+                Status: {{ selectedStatus }}
+              </span>
+              <span *ngIf="searchTerm" class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                <i class="fas fa-search mr-1"></i>
+                Search: "{{ searchTerm }}"
+              </span>
+            </div>
+            <button 
+              (click)="clearSearch()"
+              class="mt-2 text-blue-600 hover:text-blue-800 underline">
+              Clear all filters
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Serial Number
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Manufacturer
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Description
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    License Name
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    License Key
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Purchase Date
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Expiry Date
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Status
+                  </th>
+                  <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                <tr *ngFor="let licence of filteredLicenses" class="hover:bg-gray-50 transition-colors duration-200">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                    {{ licence.laptopSerialNumber || 'N/A' }}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {{ licence.laptopManufacturer || 'N/A' }}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {{ licence.laptopAssertType || 'N/A' }}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {{ licence.licenseName || 'N/A' }}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <span *ngIf="licence.licenseKey" class="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
+                      {{ licence.licenseKey }}
+                    </span>
+                    <span *ngIf="!licence.licenseKey" class="text-gray-500">N/A</span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {{ licence.purchaseDate ? (licence.purchaseDate | date:'shortDate') : 'N/A' }}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {{ licence.expiryDate ? (licence.expiryDate | date:'shortDate') : 'N/A' }}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span [ngClass]="{
+                      'px-3 py-1 rounded-full text-xs font-medium': true,
+                      'bg-green-100 text-green-800': licence.status === 'ACTIVE',
+                      'bg-red-100 text-red-800': licence.status === 'EXPIRED',
+                      'bg-yellow-100 text-yellow-800': licence.status === 'PENDING',
+                      'bg-gray-100 text-gray-800': licence.status === 'INACTIVE',
+                      'bg-orange-100 text-orange-800': licence.status === 'SUSPENDED'
+                    }">
+                      {{ licence.status }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-center">
+                    <div class="flex justify-center space-x-2">
+                      <button 
+                        class="bg-blue-500 text-white px-3 py-1 rounded text-xs hover:bg-blue-600 transition-colors duration-200"
+                        (click)="openEditLicenseModal(licence)">
+                        Edit
+                      </button>
+                      <button 
+                        class="bg-red-500 text-white px-3 py-1 rounded text-xs hover:bg-red-600 transition-colors duration-200"
+                        (click)="deleteLicense(licence)">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="licenses.length === 0">
+                  <td colspan="9" class="px-6 py-8 text-center text-gray-500 text-sm">
+                    No licenses found. Click "Add License" to create a new license.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit License Modal -->
+  <p-dialog 
+    [(visible)]="showAddLicenseModal" 
+    [header]="isEditMode ? 'Edit License' : 'Add License'"
+    [modal]="true" 
+    [style]="{width: '50vw'}"
+    [draggable]="false" 
+    [resizable]="false">
+    <h2>Add License for {{ laptopSerialNumber }} {{ laptopSerialNumber }}</h2>
+    <form [formGroup]="licenseForm" (ngSubmit)="saveLicense()">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="field">
+          <label for="licenseName" class="block text-sm font-medium text-gray-700 mb-2">License Name *</label>
+          <input 
+            pInputText 
+            id="licenseName" 
+            formControlName="licenseName"
+            class="w-full p-2 border rounded-md"
+            placeholder="Enter license name">
+        </div>
+
+        <div class="field">
+          <label for="licenseKey" class="block text-sm font-medium text-gray-700 mb-2">License Key *</label>
+          <input 
+            pInputText 
+            id="licenseKey" 
+            formControlName="licenseKey"
+            class="w-full p-2 border rounded-md"
+            placeholder="Enter license key">
+        </div>
+
+        <div class="field">
+          <label for="purchaseDate" class="block text-sm font-medium text-gray-700 mb-2">Purchase Date *</label>
+          <p-calendar 
+            id="purchaseDate" 
+            formControlName="purchaseDate"
+            dateFormat="dd/mm/yy"
+            class="w-full">
+          </p-calendar>
+        </div>
+
+        <div class="field">
+          <label for="expiryDate" class="block text-sm font-medium text-gray-700 mb-2">Expiry Date *</label>
+          <p-calendar 
+            id="expiryDate" 
+            formControlName="expiryDate"
+            dateFormat="dd/mm/yy"
+            class="w-full">
+          </p-calendar>
+        </div>
+
+        <div class="field">
+          <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status *</label>
+          <p-dropdown 
+            id="status" 
+            formControlName="status"
+            [options]="[
+              {label: 'Active', value: 'ACTIVE'},
+              {label: 'Inactive', value: 'INACTIVE'},
+              {label: 'Expired', value: 'EXPIRED'}
+            ]"
+            placeholder="Select status"
+            class="w-full">
+          </p-dropdown>
+        </div>
+
+        <div class="field">
+          <label for="assignedTo" class="block text-sm font-medium text-gray-700 mb-2">Assigned To</label>
+          <input 
+            pInputText 
+            id="assignedTo" 
+            formControlName="assignedTo"
+            class="w-full p-2 border rounded-md"
+            placeholder="Enter assigned person">
+        </div>
+
+        <div class="field col-span-2">
+          <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+          <textarea 
+            pInputTextarea 
+            id="description" 
+            formControlName="description"
+            rows="3"
+            class="w-full p-2 border rounded-md"
+            placeholder="Enter description">
+          </textarea>
+        </div>
+
+        <div class="field">
+          <label for="laptopSerialNumber" class="block text-sm font-medium text-gray-700 mb-2">Laptop Serial Number</label>
+          <input 
+            pInputText 
+            id="laptopSerialNumber" 
+            formControlName="laptopSerialNumber"
+            class="w-full p-2 border rounded-md"
+            placeholder="Enter laptop serial number">
+        </div>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <div class="flex justify-end gap-2">
+        <button 
+          pButton 
+          type="button" 
+          label="Cancel" 
+          class="p-button-secondary"
+          (click)="closeModal()">
+        </button>
+        <button 
+          pButton 
+          type="submit" 
+          label="Save" 
+          class="p-button-success"
+          [disabled]="!licenseForm.valid"
+          (click)="saveLicense()">
+        </button>
+      </div>
+    </ng-template>
+  </p-dialog>

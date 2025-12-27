@@ -1,0 +1,61 @@
+
+<app-sidebar></app-sidebar>
+  <!-- nav bar -->
+  <nav class="navbar navbar-expand-md breadcrumb">
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav ml-auto">
+        <li class="nav-item-left">
+         
+        </li>
+
+        <li class="nav-item move-right mr-3">
+          <a class="nav-link" data-toggle="tab" href="#profile">
+              Welcome, <i class="fa fa-user"></i>
+            </a>
+        </li>
+      </ul>
+     
+    </div>
+  </nav>
+
+  <p-table [value]="vehicles" [tableStyle]="{ 'min-width': '50rem' }">
+    <ng-template pTemplate="header">
+        <tr>
+           
+            <th>Name</th>
+            <th>vehicleType</th>
+            <th>vehicletypeid</th>
+
+           <th> vehicleNumber</th>
+           
+           <th> registrationDate</th>
+           
+           <th> acquisitionDate</th>
+           <th>description;</th>
+           <th>  vehicleMake</th>
+
+           <th>vehiclemakeid</th>
+           <th>fuelCapacity</th>
+
+           <th>vehicleStatus</th>
+            <th>vehiclestatusid</th>
+
+            <th>inCharge</th>
+
+           <th> employeeid</th>
+
+           <th>currentLocation;</th>
+
+
+
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-product>
+        <tr>
+        
+            <td>{{ product.name }}</td>
+            <td>{{ product.vehicleType }}</td>
+            <td>{{ product.vehicletypeid }}</td>
+        </tr>
+    </ng-template>
+</p-table>

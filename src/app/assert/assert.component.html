@@ -1,0 +1,589 @@
+<div class="bg-gray-100 min-h-screen">
+  <!-- Toast component -->
+  <p-toast></p-toast>
+
+  <!-- Sidebar component -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main content -->
+  <div class="p-4 sm:ml-64">
+    <nav class="bg-white shadow-sm mb-4 p-4 flex justify-between items-center">
+      <div class="flex items-center">
+        <button class="text-gray-500 hover:text-gray-700 mr-4">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="text-xl font-semibold">Dashboard</h1>
+      </div>
+      <div class="flex items-center">
+        <div class="relative mr-4">
+          <input type="text" placeholder="Search..."
+            class="bg-gray-100 rounded-full py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+        </div>
+        <div class="flex items-center">
+          <i class="fas fa-chevron-down mr-2"></i>
+          <a href="./login" class="text-blue-600 hover:text-blue-800">Logout</a>
+        </div>
+      </div>
+    </nav>
+    <div class="flex flex-row items-start dark:border-gray-600">
+      <button class="bg-green-500 hover:bg-green-600 text-white mr-4 w-16 p-2 rounded" (click)="goback()">
+        Back
+      </button>
+
+      <div class="container mx-auto">
+        <h2 class="text-2xl font-bold mb-4">Asset Management Portal</h2>
+
+        <!-- Add Asset Modal -->
+        <div id="add-asset-modal" *ngIf="displayAddModal">
+          <div id="add-asset-modal">
+            <div class="">
+              <!-- Modal content -->
+              <div class="bg-white rounded-lg shadow dark:bg-gray-700">
+                <!-- Modal header -->
+                <div class="flex items-start justify-between p-4 border-b rounded-t dark:border-gray-600">
+                  <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                    {{selectedAssertId ? 'Update Assert' : 'Add Asset'}}
+                  </h3>
+                  <button type="button"
+                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
+                    (click)="cancelModal()">
+                    <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
+                      xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd"
+                        d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                        clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="sr-only">Close modal</span>
+                  </button>
+                </div>
+                <!-- Modal body -->
+                <div class="p-6 space-y-6">
+                  <form [formGroup]="assertForm" (ngSubmit)="addNewAssert()">
+                    <div class="grid gap-6 mb-6 md:grid-cols-2">
+                      <div>
+                        <label for="date"
+                          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date</label>
+                        <input type="date" id="date" formControlName="date"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                          required />
+                      </div>
+                      <div>
+                        <label for="assetDisc"
+                          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Asset Description</label>
+                        <select id="assetDisc" formControlName="assetDisc"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                          <option value="" selected disabled>
+                            Select Asset Disc
+                          </option>
+                          <option *ngFor="let asset of assetDisc" [value]="asset.label">
+                            {{ asset.label }}
+                          </option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="assetNumber"
+                          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Asset Number</label>
+                        <input type="text" id="assetNumber" formControlName="assetNumber"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                          placeholder="Enter number" required />
+                      </div>
+
+                      <div>
+                        <label for="quantity" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                          Quantity
+                        </label>
+                        <input type="number" id="quantity" formControlName="quantity"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                          placeholder="Enter number" required />
+                      </div>
+                      
+
+
+                      <div>
+                        <label for="serialNumber"
+                          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Serial Number</label>
+                        <input type="text" id="serialNumber" formControlName="serialNumber"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                          placeholder="Enter number" required />
+                      </div>
+                      <div>
+                        <label for="invoiceNumber"
+                          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Invoice/Voucher
+                          Number</label>
+                        <input type="text" id="invoiceNumber" formControlName="invoiceNumber"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                          placeholder="Enter number and text" required />
+                      </div>
+                      <div>
+                        <label for="assertType"
+                          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Asset Type</label>
+                        <select id="assertType" formControlName="assertType"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                          <option value="" selected disabled>
+                            Select Assert Type
+                          </option> 
+                          <option *ngFor="let type of assTyleList" [value]="type.label">
+                            {{ type.label }}
+                          </option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="location"
+                          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Location</label>
+                        <select id="location" formControlName="location"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                          <option value="" selected disabled>
+                            Select Location
+                          </option>
+                          <option *ngFor="let office of offices" [value]="office.label">
+                            {{ office.label }}
+                          </option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="initialRemarks"
+                          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Initial Remarks</label>
+                        <select id="initialRemarks" formControlName="initialRemarks"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                          <option value="" selected disabled>
+                            Select Initial Remarks
+                          </option>
+                          <option *ngFor="let remark of remarksList" [value]="remark.label">
+                            {{ remark.label }}
+                          </option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="movable"
+                          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Movable/Immovable</label>
+                        <select id="movable" formControlName="movable"
+                          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                          <option value="" selected disabled>
+                            Select Movable
+                          </option>
+                          <option [value]="true">
+                            Movable
+                          </option>
+                          <option [value]="false">
+                            Immovable
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <button type="submit"
+                      class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                      Submit
+                    </button>
+                    <button type="button" (click)="cancelModal()"
+                      class="ml-2 text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600">
+                      Cancel
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="showHistory">
+          <div>
+            <div class="">
+              <!-- Modal content -->
+              <div class="bg-white rounded-lg shadow dark:bg-gray-700">
+                <!-- Modal header -->
+                <div class="flex flex-row items-start dark:border-gray-600">
+                  <button class="bg-green-500 hover:bg-green-600 text-white mr-4 w-16 p-2 rounded"
+                    (click)="showHistory = false">
+                    Back
+                  </button>
+                  <h2 class="text-xl font-semibold mb-4">Transfer History</h2>
+                </div>
+                <div class="max-h-60 overflow-y-auto">
+                  <div *ngFor="let transfer of transferHistory" class="mb-4 last:mb-0">
+                    <div class="flex items-center">
+                      <span class="text-sm font-medium">{{
+                        transfer.date | date : "dd/MM/yyyy"
+                        }}</span>
+                    </div>
+                    <p class="mt-1 text-sm">
+                      Transferred from {{ transfer.from }} to {{ transfer.to }}
+                    </p>
+                    <p class="text-sm text-gray-500">
+                      By: {{ transfer.transferredBy }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div id="add-office-modal" *ngIf="showModal3" class="w-full p-4">
+          <div>
+
+            <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+
+              <div class="flex items-start justify-between p-4 border-b rounded-t dark:border-gray-600">
+
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                  Add Office
+                </h3>
+                <button type="button"
+                  class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
+                  (click)="cancelModal()">
+                  <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd"
+                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                      clip-rule="evenodd"></path>
+                  </svg>
+                  <span class="sr-only">Close modal</span>
+                </button>
+              </div>
+
+              <div class="p-6 space-y-6">
+                <form [formGroup]="assertOfficeForm" (ngSubmit)="addNewOffice()">
+                  <div class="mb-6">
+                    <label for="officeName" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Office
+                      Name</label>
+                    <input type="text" id="officeName" formControlName="name"
+                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      required />
+                  </div>
+                  <button type="submit" [disabled]="assertOfficeForm.invalid"
+                    class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                    Submit
+                  </button>
+                  <button type="button" (click)="cancelModal()"
+                    class="ml-2 text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600">
+                    Cancel
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div id="asset-list-modal" *ngIf="showAssertListModal" class="w-full p-4">
+          <div>
+
+            <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+
+              <div class="flex items-start justify-between p-4 border-b rounded-t dark:border-gray-600">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                  Add Asset List
+                </h3>
+                <button type="button"
+                  class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
+                  (click)="cancelModal()">
+                  <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd"
+                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                      clip-rule="evenodd"></path>
+                  </svg>
+                  <span class="sr-only">Close modal</span>
+                </button>
+              </div>
+              <!-- Modal body -->
+              <div class="p-6 space-y-6">
+                <form [formGroup]="assertListForm" (ngSubmit)="addNewAssertList()">
+                  <div class="mb-6">
+                    <label for="assetName" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Asset
+                      Name</label>
+                    <input type="text" id="assetName" formControlName="name"
+                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      required />
+                  </div>
+                  <div class="mb-6">
+                    <label for="assetDescription"
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
+                    <textarea id="assetDescription" formControlName="description" rows="4"
+                      class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      required></textarea>
+                  </div>
+                  <button type="submit" [disabled]="assertListForm.invalid"
+                    class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                    Submit
+                  </button>
+                  <button type="button" (click)="cancelModal()"
+                    class="ml-2 text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600">
+                    Cancel
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="inspection-modal" *ngIf="showInspectionModal" class="w-full p-4">
+          <div>
+            <!-- Modal content -->
+            <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+              <!-- Modal header -->
+              <div class="flex items-start justify-between p-4 border-b rounded-t dark:border-gray-600">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                  Inspection
+                </h3>
+                <button type="button"
+                  class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
+                  (click)="cancelModal()">
+                  <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd"
+                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                      clip-rule="evenodd"></path>
+                  </svg>
+                  <span class="sr-only">Close modal</span>
+                </button>
+              </div>
+              <!-- Modal body -->
+              <div class="p-6 space-y-6">
+                <form [formGroup]="inspectionForm" (ngSubmit)="addNewInsepct()">
+                  <div class="mb-6">
+                    <label for="inspectionDate"
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date</label>
+                    <input type="date" id="inspectionDate" formControlName="date"
+                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      required />
+                  </div>
+                  <div class="mb-6">
+                    <label for="inspectionRemarks"
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Inspection Remarks</label>
+                    <select id="inspectionRemarks" formControlName="remarks"
+                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                      <option *ngFor="let remark of inspectionremarksList" [value]="remark.label">
+                        {{ remark.label }}
+                      </option>
+                    </select>
+                  </div>
+                  <button type="submit" [disabled]="inspectionForm.invalid"
+                    class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                    Submit
+                  </button>
+                  <button type="button" (click)="cancelModal()"
+                    class="ml-2 text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-blue-300 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600">
+                    Cancel
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="
+            !showModal3 &&
+            !displayAddModal &&
+            !showModal &&
+            showControls &&
+            !displayModal &&
+            !showAssertListModal &&
+            !showInspectionModal &&
+            !showHistory
+          ">
+          <!-- Toolbar -->
+          <div class="mb-4 flex flex-col gap-4 justify-between items-center">
+            <div class="flex space-x-2 flex-row">
+              <button class="bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 h-8 rounded" (click)="exportPdf()">
+                <i class="fas fa-file-pdf mr-2"></i>PDF
+              </button>
+              <button *ngIf="roles.includes('AdminCS')"
+                class="bg-blue-500 hover:bg-blue-600 h-8 text-white py-2 px-4 align-items-center justify-center rounded"
+                (click)="showModal2()">
+                <i class="fas fa-plus"></i>Product List
+              </button>
+              <button *ngIf="roles.includes('ADMINOFFICER')"
+                class="bg-green-500 hover:bg-green-600 text-white py-2 px-4 h-8 rounded" (click)="showOfficeModal()">
+                <i class="fas fa-plus mr-2"></i>Office
+              </button>
+              <button *ngIf="roles.includes('ADMIN', 'SYSADMIN')" (click)="addNewAssertList()"
+                class="bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded h-8"
+                (click)="showAssertlistModal()">
+                <i class="fas fa-plus mr-2"></i>Asset List
+              </button>
+              <button *ngIf="roles.includes('ADMIN', 'SYSADMIN')" (click)="addAssertModal()"
+                class="bg-green-500 hover:bg-green-600 text-white p-2 h-8 px-2 rounded" (click)="addAssertModal()">
+                <div class="flex flex-row align-items-center">
+                  <i class="fas fa-plus mr-2"></i>Asset
+                </div>
+              </button>
+            </div>
+            <div class="flex items-center">
+              <select [(ngModel)]="selectedStationId" (change)="getassertList()"
+                class="bg-white border rounded py-2 px-4 mr-4">
+                <option *ngFor="let option of dropdownOptions" [value]="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+              <div class="search-container">
+                <input type="text" [(ngModel)]="searchQuery" (change)="getassertList()" placeholder="Search keyword"
+                  class="search-input" />
+                <hr class="divider" />
+                <i class="fa fa-search search-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Asset Grid -->
+          <div class="gap-4 align-items-center">
+            <div *ngIf="assetsresponse.length == 0" class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+              <div>
+                <span class="font-semibold">No Assets Found. Please add first.</span>
+              </div>
+            </div>
+            <div *ngFor="let data of assetsresponse; let i=index">
+              <div *ngFor="let assert of data.asserts" id="assert-{{ assert.assetNumber }}"
+                class="bg-white rounded-lg shadow-md p-6 flex flex-col mb-2">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-sm text-gray-500">{{
+                    assert.date | date : "dd/MM/YYYY"
+                    }}</span>
+
+                </div>
+                <h3 class="text-lg font-semibold mb-2">{{ assert.assetDisc }}</h3>
+                <p class="text-sm text-gray-600 mb-2">
+                  {{ assert.initialRemarks }}
+                </p>
+                <div class="text-sm wrap">
+                  <div>
+                    <span class="font-semibold">Asset #:</span>
+                    {{ assert.assetNumber }}
+                  </div>
+
+
+                  <div>
+                    <span class="font-semibold">Quantity#:</span>
+                    {{ assert.quantity }}
+                  </div>
+
+
+                  
+                  <div>
+                    <span class="font-semibold">Serial #:</span>
+                    {{ assert.serialNumber }}
+                  </div>
+                  <div>
+                    <span class="font-semibold">Invoice #:</span>
+                    {{ assert.invoiceNumber }}
+                  </div>
+                  <div>
+                    <span class="font-semibold">Location:</span>
+                    {{ assert.location }}
+                  </div>
+                  <div class="mt-2 flex flex-row">
+                    <span *ngIf="assert.movable"
+                      class="bg-green-100 mb-2 text-xs font-medium me-2 px-2.5 py-0.5 rounded dark:bg-green-900 dark:text-green-300">Movable</span>
+                    <span *ngIf="!assert.movable"
+                      class="bg-red-100 text-red-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded dark:bg-red-900 dark:text-red-300">Not
+                      Movable</span>
+                    <div><span
+                        class="bg-blue-100 text-blue-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{assert.assertType}}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 flex justify-between items-center">
+                  <span class="text-sm text-gray-500">Prepared by: {{ getPreparedBy(assert.preparedBy) }}</span>
+                  <div class="flex space-x-2">
+                    <button *ngIf="roles.includes('ADMIN') && assert.inspections.length > 0" (click)="toggleRow(assert)"
+                      class="text-blue-500 hover:text-blue-700">
+                      <i class="fas fa-angle-right"></i>
+                    </button>
+
+                    <button *ngIf="roles.includes('ADMIN')" (click)="editAssert(assert)"
+                      class="text-green-500 hover:text-green-700">
+                      <i class="fas fa-pencil-alt"></i>
+                    </button>
+
+                    <button *ngIf="roles.includes('ADMIN')" (click)="downloadAssert(assert)"
+                      class="text-blue-500 hover:text-blue-700">
+                      <i class="fas fa-download"></i>
+                    </button>
+                    <button *ngIf="roles.includes('ADMIN')" (click)="deleteAssert(assert)"
+                      class="text-red-500 hover:text-red-700">
+                      <i class="fas fa-trash"></i>
+                    </button> <button *ngIf="roles.includes('ADMIN')" (click)="inspectionModal(assert)"
+                      class="text-purple-500 hover:text-purple-700">
+                      <i tooltip="Add Assert" class="fas fa-plus"></i>
+                    </button>
+
+                    <button *ngIf="roles.includes('ADMIN')" (click)="showHistory = true"
+                      class="text-purple-500 hover:text-purple-700">
+                      <i class="fas fa-plus"></i>
+                    </button>
+
+                    <button title="View Asset HIstory" *ngIf="roles.includes('ADMIN')" (click)="showHistory = true"
+                      class="text-purple-500 hover:text-purple-700">
+                      <i class="fas fa-eye"></i>
+                    </button>
+
+                    <button title="Add Asset inspection" *ngIf="roles.includes('ADMIN')"
+                      (click)="inspectionModal(assert)" class="text-purple-500 hover:text-purple-700">
+                      <i class="fas fa-plus"></i>
+                    </button>
+
+                    <button *ngIf="
+                      roles.includes('DEPUTY_REGISTRAR') ||
+                      roles.includes('REGISTRAR')
+                    " (click)="checkAssert(assert)" class="text-green-500 hover:text-green-700">
+                      <i class="fas fa-check"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- Inspection Details (Expandable) -->
+                <div *ngIf="assert.expanded" class="mt-4 border-t pt-4">
+                  <h4 class="text-lg font-semibold mb-2">Inspections</h4>
+                  <div *ngFor="let inspection of assert.inspections" class="mb-2 p-2 rounded">
+                    <div class="flex justify-between items-center">
+                      <span class="text-sm">{{
+                        inspection.date | date : "dd/MM/YYYY"
+                        }}</span>
+                      <button (click)="editInsepction(assert)" class="text-blue-500 hover:text-blue-700">
+                        <i class="fas fa-pencil-alt"></i>
+                      </button>
+                    </div>
+                    <p class="text-sm mt-1">Remark: {{ inspection.remarks }}</p>
+                    <p class="text-sm mt-1">
+                      By: {{ inspection.lastModifiedBy }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="assetsresponse?.pageable" class="flex mt-4 flex-row align-items-center justify-between">
+          <div>
+            showing {{ assetsresponse.number + 1 }} of
+            {{ assetsresponse.totalPages }} pages
+          </div>
+          <div class="flex flex-row">
+            <!-- Previous Button -->
+            <button *ngIf="!assetsresponse.first" href="#" (click)="previousPage()"
+              class="flex items-center justify-center px-3 h-8 me-3 text-sm font-medium text-black bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+              <svg class="w-3.5 h-3.5 me-2 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                fill="none" viewBox="0 0 14 10">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M13 5H1m0 0 4 4M1 5l4-4" />
+              </svg>
+              Previous
+            </button>
+            <button *ngIf="!assetsresponse.last" (click)="nextPage()"
+              class="flex items-center justify-center px-3 h-8 text-sm font-medium text-black bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+              Next
+              <svg class="w-3.5 h-3.5 ms-2 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                fill="none" viewBox="0 0 14 10">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M1 5h12m0 0L9 1m4 4L9 9" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <p-confirmDialog [style]="{ width: '450px' }"></p-confirmDialog>
+  </div>
+</div>

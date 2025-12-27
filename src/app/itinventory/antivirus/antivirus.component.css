@@ -1,0 +1,95 @@
+/* Antivirus Component Styles */
+
+.container {
+  max-width: 1200px;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.form-group input,
+.form-group p-dropdown,
+.form-group p-calendar,
+.form-group p-inputNumber {
+  width: 100%;
+}
+
+/* Table styles */
+:host ::ng-deep .p-datatable .p-datatable-header {
+  background-color: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+  background-color: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  font-weight: 600;
+  color: #374151;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr:hover {
+  background-color: #f3f4f6;
+}
+
+/* Button styles */
+:host ::ng-deep .p-button-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* Dialog styles */
+:host ::ng-deep .p-dialog .p-dialog-header {
+  background-color: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+:host ::ng-deep .p-dialog .p-dialog-content {
+  padding: 1.5rem;
+}
+
+/* Tag styles */
+:host ::ng-deep .p-tag {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Status indicators */
+.status-active {
+  color: #059669;
+}
+
+.status-inactive {
+  color: #d97706;
+}
+
+.status-expired {
+  color: #dc2626;
+}
+
+.status-pending {
+  color: #2563eb;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+  
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .flex {
+    flex-direction: column;
+    gap: 1rem;
+  }
+} 

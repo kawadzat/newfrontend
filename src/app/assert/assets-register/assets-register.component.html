@@ -1,0 +1,197 @@
+<app-sidebar>
+  <!-- Sidebar content -->
+</app-sidebar>
+
+<section class="home-section ml-[250px] min-h-screen bg-gray-100">
+  <nav>
+    <div class="sidebar-button">
+      <i class="bx bx-menu sidebarBtn"></i>
+      <span class="dashboard">Dashboard</span>
+    </div>
+    <div class="search-box">
+      <input type="text" placeholder="Search..." />
+      <i class="bx bx-search"></i>
+    </div>
+    <div class="profile-details">
+      <i class="bx bx-chevron-down"></i>
+      <a href="./login"> Logout </a>
+    </div>
+  </nav>
+
+  <div class="home-content px-6">
+    <div class="container-fluid">
+      <div
+        class="px-6 bg-gradient-to-r from-blue-600 to-blue-800 rounded-xl mb-6"
+      >
+        <h3 class="text-2xl font-semibold">Asset Details</h3>
+      </div>
+
+      <div class="p-6 bg-white rounded-xl shadow">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <!-- Province Selection -->
+          <div
+            *ngIf="provinces.length === 0"
+            class="text-center p-6 bg-gray-50 rounded-lg"
+          >
+            <i
+              class="fas fa-exclamation-triangle text-yellow-500 text-4xl mb-4"
+            ></i>
+            <p class="text-gray-600 text-lg">
+              No provinces found. Please check your connection or contact
+              support.
+            </p>
+          </div>
+
+          <div
+            *ngIf="provinces.length > 0 && stations.length === 0"
+            class="text-center p-6 bg-gray-50 rounded-lg"
+          >
+            <i class="fas fa-map-marker-alt text-blue-500 text-4xl mb-4"></i>
+            <p class="text-gray-600 text-lg">
+              No stations found for the selected province.
+            </p>
+          </div>
+
+          <div
+            *ngIf="provinces.length > 0"
+            class="md:col-span-2 max-w-md mx-auto w-full"
+          >
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Select Province</label
+            >
+            <select
+              class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              [(ngModel)]="selectedProvince"
+              (ngModelChange)="selectProvince($event)"
+            >
+              <option
+                *ngFor="let province of provinces"
+                [value]="province.name"
+              >
+                {{ province.name }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Station Selection -->
+          <div
+            *ngIf="stations.length > 0"
+            class="md:col-span-2 max-w-md mx-auto w-full"
+          >
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Select Station</label
+            >
+            <select
+              class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              [(ngModel)]="selectedStation"
+              (ngModelChange)="selectStation($event)"
+              [disabled]="stations.length === 0"
+            >
+              <option value="" disabled>Select a Station</option>
+              <option *ngFor="let station of stations" [ngValue]="station">
+                {{ station.stationName }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Asset Grid -->
+        <div
+          *ngIf="filteredAssets.length === 0 && selectedStation"
+          class="text-center p-6 bg-gray-50 rounded-lg md:col-span-2"
+        >
+          <i class="fas fa-box-open text-gray-400 text-4xl mb-4"></i>
+          <p class="text-gray-600 text-lg">No assets found for this station.</p>
+          <p class="text-gray-500 text-sm mt-2">
+            Try selecting a different station or contact support.
+          </p>
+        </div>
+
+        <!-- Asset List -->
+        <div *ngIf="filteredAssets.length > 0" class="space-y-4">
+          <div class="flex justify-between items-center px-4">
+            <div class="text-gray-600">
+              Showing {{ filteredAssets.length }} of {{ totalElements }} assets
+            </div>
+            <div class="flex items-center space-x-2">
+              <label class="text-sm text-gray-600 whitespace-nowrap"
+                >Assets per page:</label
+              >
+              <div class="relative">
+                <select
+                  [(ngModel)]="pageSize"
+                  (ngModelChange)="changePageSize(pageSize)"
+                  class="appearance-none w-full pl-3 pr-8 py-1 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option [value]="10">10</option>
+                  <option [value]="25">25</option>
+                  <option [value]="50">50</option>
+                  <option [value]="100">100</option>
+                </select>
+                <div
+                  class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700"
+                >
+                  <svg
+                    class="fill-current h-4 w-4"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Assets -->
+          <div
+            class="  overflow-y-auto p-4 custom-scrollbar"
+          >
+            <div
+             
+              class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden"
+            >
+              <!-- Your asset content -->   <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
+                <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                  <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                      <tr>
+                          <th scope="col" class="px-6 py-3">Asset Number</th>
+                          <th scope="col" class="px-6 py-3">Asset Name</th>
+                          <th scope="col" class="px-6 py-3">Assert Type</th>
+                          <th scope="col" class="px-6 py-3">Initial Remarks</th>
+                          <th scope="col" class="px-6 py-3">Location</th>
+                      </tr>
+                  </thead> 
+                  <tbody>
+                      <tr  *ngFor="let asset of filteredAssets"
+                          class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+
+                          <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                              {{asset.assetNumber}}
+                          </td>
+
+                          <td class="px-6 py-4">
+                              {{asset?.assetDisc| uppercase}}
+                          </td>
+                          <td class="px-6 py-4">
+                              {{asset?.assertType}}
+                          </td>
+                          <td class="px-6 py-4">
+                              {{asset?.initialRemarks}}
+                          </td>
+                          <td class="px-6 py-4">
+                              {{asset?.location}}
+                          </td>
+                      </tr>
+                  </tbody>
+              </table>
+          </div>
+               
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

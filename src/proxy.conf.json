@@ -1,0 +1,6 @@
+{
+    "/api": {
+      "target": "http://172.18.5.56:8080",
+      "secure": false
+    }
+  }

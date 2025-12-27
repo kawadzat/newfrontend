@@ -1,0 +1,10 @@
+@media (max-width: 600px) {
+    .p-button-sm {
+       font-size: 12px!important; /* Adjust font size */
+       padding: 5px 10px!important; /* Reduce padding */
+     }
+   }
+.p-datatable.p-datatable-tbody > tr {
+    height: 50px; /* Adjust as needed */
+  }
+  

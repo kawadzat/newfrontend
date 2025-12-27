@@ -1,0 +1,160 @@
+.w-full {
+  width: 100% !important;
+  margin: 0;
+  padding: 0;
+  max-width: 100vw;
+  box-sizing: border-box;
+}
+
+.bg-white.rounded-lg.shadow-lg.p-4 {
+  margin: 0;
+  padding: 1rem 0.5rem; /* reduce side padding */
+}
+
+.overflow-x-auto {
+  width: 100%;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.min-w-full {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Table specific styles */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+th, td {
+  padding: 0.5rem 0.25rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+th {
+  background-color: #f9fafb;
+  font-weight: 600;
+  color: #374151;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* Responsive table */
+@media (max-width: 1024px) {
+  table {
+    font-size: 0.75rem;
+  }
+  
+  th, td {
+    padding: 0.375rem 0.125rem;
+  }
+  
+  .text-xs {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .overflow-x-auto {
+    margin: 0 -0.5rem;
+    padding: 0 0.5rem;
+  }
+  
+  table {
+    font-size: 0.7rem;
+  }
+  
+  th, td {
+    padding: 0.25rem 0.125rem;
+  }
+  
+  /* Hide less important columns on mobile */
+  th:nth-child(4), td:nth-child(4), /* Manufacturer/Model */
+  th:nth-child(8), td:nth-child(8), /* Issue Date */
+  th:nth-child(9), td:nth-child(9), /* Replacement Date */
+  th:nth-child(13), td:nth-child(13), /* Department */
+  th:nth-child(14), td:nth-child(14), /* Station */
+  th:nth-child(15), td:nth-child(15) { /* Designation */
+    display: none;
+  }
+}
+
+/* Button styles */
+button {
+  transition: all 0.2s ease-in-out;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+/* Status badges */
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Action buttons container */
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Email truncation */
+.email-cell {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Serial number styling */
+.serial-number {
+  font-family: 'Courier New', monospace;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* Hover effects */
+tr:hover {
+  background-color: #f9fafb;
+  transition: background-color 0.2s ease-in-out;
+}
+
+/* Compact mode for better fit */
+.compact-table th,
+.compact-table td {
+  padding: 0.375rem 0.25rem;
+  font-size: 0.8rem;
+}
+
+/* Loading state */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+

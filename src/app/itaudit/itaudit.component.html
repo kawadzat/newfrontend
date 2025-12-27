@@ -1,0 +1,127 @@
+<app-sidebar></app-sidebar>
+
+<section class="home-section">
+  <nav>
+    <div class="sidebar-button">
+      <i class='bx bx-menu sidebarBtn'></i>
+      <span class="dashboard">Audit</span>
+    </div>
+    <div class="search-box">
+      <input type="text" placeholder="Search...">
+      <i class='bx bx-search'></i>
+    </div>
+    <div class="profile-details">
+
+      <span class="admin_name">Prem Shahi</span>
+      <i class='bx bx-chevron-down'></i>
+      <button (click)="onLogOut()">Logout</button>
+
+    </div>
+  </nav>
+ 
+
+  <div class="home-content">
+
+    <div class="container-fluid">
+      <div class="flex flex-row items-start dark:border-gray-600 pb-3">
+        <button class="bg-green-500 hover:bg-green-600 text-white mr-4 w-16 p-2 rounded" (click)="goback()">
+          Back
+        </button> 
+        </div>
+        <div class="row">
+            <!-- Column -->
+            <div class="col-md-6 col-lg-2 col-xlg-3" routerLink="centralinventoryict"
+            routerLinkActive="true">
+              <div class="card card-hover">
+                <div class="box bg-cyan text-center">
+                  <h1 class="font-light text-white">
+                    <i class="pi pi-slack" style="font-size: 2rem"></i>
+                  </h1>
+                  <h6 class="text-white"> task Audit Trail</h6>
+                </div>
+              </div>
+            </div>
+          
+              <!-- Column -->
+              <div class="col-md-6 col-lg-2 col-xlg-3" routerLink="assertaudit"
+              routerLinkActive="true">
+                <div class="card card-hover">
+                  <div class="box bg-cyan text-center">
+                    <h1 class="font-light text-white">
+                      <i class="pi pi-slack" style="font-size: 2rem"></i>
+                    </h1>
+                    <h6 class="text-white">  Assert Audit Trail</h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6 col-lg-2 col-xlg-3" routerLink="Consumables"
+              routerLinkActive="true">
+                <div class="card card-hover">
+                  <div class="box bg-cyan text-center">
+                    <h1 class="font-light text-white">
+                      <i class="pi pi-slack" style="font-size: 2rem"></i>
+                    </h1>
+                    <h6 class="text-white">Consumables   Audit Trail</h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 col-lg-2 col-xlg-3" routerLink="detergentsandcleaningmaterial"
+              routerLinkActive="true">
+                <div class="card card-hover">
+                  <div class="box bg-cyan text-center">
+                    <h1 class="font-light text-white">
+                      <i class="pi pi-slack" style="font-size: 1rem"></i>
+                    </h1>
+                    <h6 class="text-white">DETERGENTS AND CLEANING MATERIAL</h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 col-lg-2 col-xlg-3" routerLink="teasandprovisions"
+              routerLinkActive="true">
+                <div class="card card-hover">
+                  <div class="box bg-cyan text-center">
+                    <h1 class="font-light text-white">
+                      <i class="pi pi-slack" style="font-size: 2rem"></i>
+                    </h1>
+                    <h6 class="text-white">TEAS AND PROVISIONS  Audit Trail</h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 col-lg-2 col-xlg-3" routerLink="stationery"
+              routerLinkActive="true">
+                <div class="card card-hover">
+                  <div class="box bg-cyan text-center">
+                    <h1 class="font-light text-white">
+                      <i class="pi pi-slack" style="font-size: 2rem"></i>
+                    </h1>
+                    <h6 class="text-white">STATIONARY Audit Traail</h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 col-lg-2 col-xlg-3" routerLink="securityitems"
+              routerLinkActive="true">
+                <div class="card card-hover">
+                  <div class="box bg-cyan text-center">
+                    <h1 class="font-light text-white">
+                      <i class="pi pi-slack" style="font-size: 2rem"></i>
+                    </h1>
+                    <h6 class="text-white">SECURITY ITEMS Audit Trail</h6>
+                  </div>
+                </div>
+              </div>
+            
+      
+</div>
+
+
+   
+    </div>
+
+
+  </div>
+
+
+
+
+
+</section>
